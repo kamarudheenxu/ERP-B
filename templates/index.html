@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Ecotonics ERP API</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <style>
+            .grid-bg {
+                background-image:
+                    linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px),
+                    linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px);
+                background-size: 48px 48px;
+                mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+                -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+            }
+        </style>
+    </head>
+    <body class="min-h-screen bg-black text-white antialiased">
+        <div class="relative flex min-h-screen flex-col overflow-hidden">
+            <div class="grid-bg pointer-events-none absolute inset-0"></div>
+
+            <!-- Center -->
+            <main class="relative z-10 flex flex-1 flex-col items-center justify-center px-6 text-center">
+                <span class="mb-6 rounded-full border border-white/20 px-3 py-1 text-xs tracking-widest text-white/60">
+                    VERSION 1.0
+                </span>
+
+                <h1 class="text-5xl font-semibold tracking-tight sm:text-7xl">
+                    Ecotonics <span class="text-white/40">ERP API</span>
+                </h1>
+
+                <p class="mt-5 max-w-md text-base text-white/60">
+                    The REST API powering Ecotonics ERP. Fast, consistent and secured with token authentication.
+                </p>
+
+                <div class="mt-8 flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5">
+                    <span class="text-xs text-white/40">BASE URL</span>
+                    <code class="text-sm">https://api.ecotonics.in/api/</code>
+                </div>
+
+                <a href="{% url 'api-endpoints' %}"
+                    class="group mt-8 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-medium text-black transition hover:bg-white/90">
+                    View API Endpoints
+                    <svg class="h-4 w-4 transition group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6" />
+                    </svg>
+                </a>
+
+                <div class="mt-14 flex flex-wrap items-center justify-center gap-x-10 gap-y-4 text-sm text-white/50">
+                    <span>JSON</span>
+                    <span>Bearer Auth</span>
+                    <span>REST</span>
+                </div>
+            </main>
+
+            <footer class="relative z-10 px-6 py-6 text-center text-xs text-white/30">
+            © <span id="year"></span> Ecotonics Automation LLP
+            </footer>
+        </div>
+
+        <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+    </body>
+</html>

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Endpoints · Ecotonics ERP API</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+    </head>
+    <body class="min-h-screen bg-black text-white antialiased">
+
+        <!-- Top bar -->
+        <header class="sticky top-0 z-20 border-b border-white/10 bg-black/80 backdrop-blur">
+            <div class="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
+                <a href="{% url 'index' %}" class="flex items-center gap-2.5">
+                    <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-sm font-bold text-black">E</div>
+                    <span class="text-sm font-medium tracking-wide">Ecotonics <span class="text-white/40">ERP API</span></span>
+                </a>
+                <a href="{% url 'index' %}" class="flex items-center gap-1.5 text-sm text-white/60 transition hover:text-white">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5M11 6l-6 6 6 6" />
+                    </svg>
+                    Back
+                </a>
+            </div>
+        </header>
+
+        <main class="mx-auto max-w-5xl px-6 py-12">
+
+            <!-- Title -->
+            <div class="mb-8">
+                <h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">Endpoints</h1>
+                <p class="mt-3 text-white/50">
+                    Base URL <code class="ml-1 rounded-md border border-white/15 bg-white/5 px-2 py-0.5 text-sm text-white">https://api.ecotonics.in/api/</code>
+                </p>
+            </div>
+
+            <!-- Search + filters -->
+            <div class="mb-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <input id="search" type="search" placeholder="Search endpoints…" class="w-full rounded-full border border-white/15 bg-white/5 px-5 py-2.5 text-sm text-white placeholder-white/30 outline-none transition focus:border-white/50 sm:max-w-xs" />
+                <div id="filters" class="flex flex-wrap gap-2">
+                    <button data-m="ALL" class="rounded-full border px-3.5 py-1.5 text-xs font-medium transition">ALL</button>
+                    <button data-m="GET" class="rounded-full border px-3.5 py-1.5 text-xs font-medium transition">GET</button>
+                    <button data-m="POST" class="rounded-full border px-3.5 py-1.5 text-xs font-medium transition">POST</button>
+                    <button data-m="PUT" class="rounded-full border px-3.5 py-1.5 text-xs font-medium transition">PUT</button>
+                    <button data-m="PATCH" class="rounded-full border px-3.5 py-1.5 text-xs font-medium transition">PATCH</button>
+                    <button data-m="DELETE" class="rounded-full border px-3.5 py-1.5 text-xs font-medium transition">DELETE</button>
+                </div>
+            </div>
+
+            <!-- Modules -->
+            <div id="modules" class="space-y-8">
+                {% for mod in modules %}
+                <section data-module>
+                    <div class="mb-3 flex items-center gap-3">
+                        <h2 class="text-sm font-medium uppercase tracking-widest text-white/50">{{ mod.name }}</h2>
+                        <div class="h-px flex-1 bg-white/10"></div>
+                        <span data-count class="text-xs text-white/30">{{ mod.endpoints|length }}</span>
+                    </div>
+                    <ul class="overflow-hidden rounded-2xl border border-white/10 divide-y divide-white/10">
+                        {% for ep in mod.endpoints %}
+                        <li data-url="{{ base_url }}{{ ep.path }}" data-method="{{ ep.method }}" data-search="{{ mod.name|lower }} {{ ep.path|lower }} {{ ep.description|lower }}" class="cursor-pointer flex flex-col gap-1.5 bg-white/[0.02] px-5 py-3.5 transition hover:bg-white/[0.07] sm:flex-row sm:items-center sm:gap-5">
+                            <span class="w-16 shrink-0 rounded-md px-2 py-0.5 text-center text-xs font-semibold border
+                                {% if ep.method == 'GET' %}border-sky-400/40 bg-sky-400/10 text-sky-300
+                                {% elif ep.method == 'POST' %}border-emerald-400/40 bg-emerald-400/10 text-emerald-300
+                                {% elif ep.method == 'DELETE' %}border-rose-400/40 bg-rose-400/10 text-rose-300
+                                {% else %}border-amber-400/40 bg-amber-400/10 text-amber-300{% endif %}">{{ ep.method }}</span>
+                            <code class="text-sm break-all sm:flex-[2]">{{ ep.path }}</code>
+                            <span class="flex-1 text-sm text-white/40">{{ ep.description }}</span>
+                            <button data-copy="{{ ep.path }}" class="self-start rounded-md border border-white/15 px-2.5 py-1 text-xs text-white/50 transition hover:border-white/50 hover:text-white sm:self-auto">Copy</button>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </section>
+                {% endfor %}
+                <p id="empty" class="hidden py-16 text-center text-sm text-white/40">No endpoints found.</p>
+            </div>
+
+            <footer class="mt-16 border-t border-white/10 pt-6 text-center text-xs text-white/30">
+                © {% now "Y" %} Ecotonics Automation LLP
+            </footer>
+        </main>
+
+        <script>
+            const on = ["border-white", "bg-white", "text-black"];
+            const off = ["border-white/20", "text-white/60", "hover:border-white/50", "hover:text-white"];
+
+            let active = "ALL";
+            const $search = document.getElementById("search");
+            const $empty = document.getElementById("empty");
+            const buttons = document.querySelectorAll("#filters button");
+            const rows = document.querySelectorAll("li[data-method]");
+            const sections = document.querySelectorAll("section[data-module]");
+
+            function applyFilters() {
+                const q = $search.value.toLowerCase();
+
+                buttons.forEach(b => {
+                    const isActive = b.dataset.m === active;
+                    b.classList.remove(...(isActive ? off : on));
+                    b.classList.add(...(isActive ? on : off));
+                });
+
+                rows.forEach(li => {
+                    const show = (active === "ALL" || li.dataset.method === active) && li.dataset.search.includes(q);
+                    li.classList.toggle("hidden", !show);
+                });
+
+                let any = false;
+                sections.forEach(s => {
+                    const visible = s.querySelectorAll("li:not(.hidden)").length;
+                    s.classList.toggle("hidden", !visible);
+                    s.querySelector("[data-count]").textContent = visible;
+                    if (visible) any = true;
+                });
+                $empty.classList.toggle("hidden", any);
+            }
+
+            document.getElementById("filters").addEventListener("click", e => {
+                const m = e.target.dataset.m;
+                if (!m) return;
+                active = m;
+                applyFilters();
+            });
+
+            document.getElementById("modules").addEventListener("click", async e => {
+                const path = e.target.dataset.copy;
+                if (!path) {
+                    const row = e.target.closest("li[data-url]");
+                    if (row) window.location.href = row.dataset.url;
+                    return;
+                }
+                try {
+                    await navigator.clipboard.writeText(path);
+                    e.target.textContent = "Copied";
+                    setTimeout(() => (e.target.textContent = "Copy"), 1200);
+                } catch (err) {
+                    console.error(err);
+                }
+            });
+
+            $search.addEventListener("input", applyFilters);
+
+            applyFilters();
+        </script>
+    </body>
+</html>
